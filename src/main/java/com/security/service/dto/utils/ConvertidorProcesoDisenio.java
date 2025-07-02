@@ -8,10 +8,7 @@ public class ConvertidorProcesoDisenio {
     
     public ProcesoDisenioDTO convertirProcesoTitulacion(ProcesoDisenio procesoDisenio) {
         ProcesoDisenioDTO disenioDTO = new ProcesoDisenioDTO();
-
-        disenioDTO.setDis_code(procesoDisenio.getCodigo_id());
-
-
+        disenioDTO.setDis_code(procesoDisenio.getCode());
         return disenioDTO;
     }
 }

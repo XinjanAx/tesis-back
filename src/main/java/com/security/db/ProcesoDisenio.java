@@ -21,7 +21,7 @@ public class ProcesoDisenio {
     private Integer id;
 
     @Column(name ="dis_code")
-    private String codigo_id;
+    private String code;
 
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId

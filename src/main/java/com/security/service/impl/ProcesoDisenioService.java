@@ -88,24 +88,19 @@ public class ProcesoDisenioService implements IProcesoDisenioService{
                             .findFirst()
                             .orElseThrow(() -> new IllegalStateException("No se encontró el paso con orden 3."));
             // Obtener director activa
-            System.out.println(gestorPersonaService.findPersonasByRol(ROL_ADMINISTRADOR));
             Persona director = gestorPersonaService.findPersonasByRol(ROL_ADMINISTRADOR).stream()
                             .filter(Persona::getActivo)
                             .findFirst()
                             .orElseThrow(() -> new IllegalStateException("No hay director activa."));
-
-                System.out.println("paso");
             // Actualizar responsable
             try {
                 this.gestorPasoService.updatePasoResponsable(paso3.getId(), director.getId());
                 System.out.println("Paso actualizado con responsable: " + director.getNombre() + " al paso " + paso3.getId());
             } catch (Exception e) {
-                System.err.println("⚠️ Error al asignar responsable al paso 3: " + e.getMessage());
+                System.err.println("Error al asignar responsable al paso 3: " + e.getMessage());
                 e.printStackTrace();
                 throw e; // Lanza nuevamente para que siga siendo capturado como 500
             }
-
-            System.out.println("\n....................................................................................");
 
         }
 

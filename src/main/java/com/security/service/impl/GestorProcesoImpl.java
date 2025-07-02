@@ -111,6 +111,7 @@ public class GestorProcesoImpl implements IGestorProcesoService {
 
     // @SuppressWarnings("unchecked")
     private Object insertarProcesoEspecifico(Proceso proceso, ProcesoDTO procesoDTO) {
+        System.out.println("entroooooooooooo...............");
 
         if (procesoDTO.getTipoProceso().equals(TipoProceso.PAGO_DOCENTE.toString())) {
             ProcesoPagoDocenteDTO procesoPDDTO = (ProcesoPagoDocenteDTO) procesoDTO;
@@ -118,14 +119,19 @@ public class GestorProcesoImpl implements IGestorProcesoService {
             proceso.setDescripcion("En este proceso se realiza el trámite de pago para un docente");
             pagoDocente.setProceso(proceso);
             pagoDocente.setModalidadVirtual(procesoPDDTO.getModalidadVirtual());
+            System.out.println("..........................llego");
             return procesoPagoDocenteRepository.save(pagoDocente);
         } else if (procesoDTO.getTipoProceso().equals(TipoProceso.DISENIO_MAESTRIA.toString())) {
+            ProcesoDisenioDTO procesoDisDTO = (ProcesoDisenioDTO) procesoDTO;
             ProcesoDisenio disenio = new ProcesoDisenio();
             proceso.setDescripcion("En este proceso se realiza el trámite de proponer una nueva maestría");
             disenio.setProceso(proceso);
+            disenio.setCode("FING-CP-DIS0"+proceso.getId());
+
+            System.out.println("disenio................"+disenio);
             return this.procesoDisenioRepository.save(disenio);
         }
-        return null;
+        else return null;
     }
 
     // Método para insertar un nuevo registro de Proceso
@@ -163,11 +169,11 @@ public class GestorProcesoImpl implements IGestorProcesoService {
         } else if (procesoDTO.getTipoProceso().equals(TipoProceso.DISENIO_MAESTRIA.toString())) {
             pasos.stream().filter(paso -> paso.getNombre() == "generacion_documentacion")
                     .forEach((paso -> paso.setResponsable(requiriente)));
+            System.out.println("\nalguna nota ahi.....................");
 
         }
 
         proceso.setPasos(pasos);
-
         this.procesoRepository.save(proceso);
         var procesoEspecifico = this.insertarProcesoEspecifico(proceso, procesoDTO);
         // guarda los logs de creacion del paso (PENDIENTE)

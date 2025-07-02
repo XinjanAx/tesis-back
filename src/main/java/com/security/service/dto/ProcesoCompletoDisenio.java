@@ -13,7 +13,7 @@ public class ProcesoCompletoDisenio extends ProcesoCompletoDTO{
     private String dis_code;
 
     public ProcesoCompletoDisenio(ProcesoDisenio disenio) {
-        this.dis_code = disenio.getCodigo_id();
+        this.dis_code = disenio.getCode();
     }
 
     

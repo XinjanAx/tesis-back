@@ -62,6 +62,8 @@ public class ProcesoDisenioController {
             // Reutiliza la lógica del servicio para insertar un proceso
             ProcesoCompletoDisenio proceso = (ProcesoCompletoDisenio) this.gestorProcesoService
                     .insert(procesoDisenioDTO);
+
+            System.out.println(".......................proceso al service:"+proceso);
             this.procesoDisenioService.asignarResponsablesAlproceso(proceso);
             return ResponseEntity.ok("Diseño de Maestría creado con éxito.");
         } catch (Exception e) {
