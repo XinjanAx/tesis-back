@@ -46,12 +46,14 @@ public class CarpetaDocumentoController {
         return new ResponseEntity<>(this.carpetaDocumentoService.findByPasoId(id), null, HttpStatus.OK);
     }
 
-    @PutMapping(path = "/paso/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> ActualizarDocumentoPorIdPaso(@PathVariable(name = "id") Integer id,
-            @RequestBody CarpetaDocumentoDTO carpetaDocumentoDTO) {
-        return new ResponseEntity<>(this.gestorCarpetaDocumento.updateUrlByIdPaso(carpetaDocumentoDTO), null,
-                HttpStatus.OK);
+    @PutMapping(path = "/paso/{pasoId}/nombre/{nombre}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> actualizarDocumentoPorPasoYNombre(
+            @PathVariable Integer pasoId,
+            @PathVariable String nombre,
+            @RequestBody CarpetaDocumentoDTO dto) {
+        return new ResponseEntity<>(this.gestorCarpetaDocumento.updateUrlByPasoIdAndNombre(pasoId, nombre, dto.getUrl()), HttpStatus.OK);
     }
+
 
     // @GetMapping(path="/persona/{id}", produces =
     // MediaType.APPLICATION_JSON_VALUE)
@@ -80,9 +82,12 @@ public class CarpetaDocumentoController {
         return new ResponseEntity<>("Carpeta documento con id: " + id + " eliminado", null, HttpStatus.OK);
     }
 
-    @GetMapping(path = "/paso/existe/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> existeDocumentoByIdPaso(@PathVariable(name = "id") Integer id) {
-        return new ResponseEntity<>(this.carpetaDocumentoService.existsByIdPaso(id), null, HttpStatus.OK);
-    }
+    @GetMapping("/paso/existe/{pasoId}/{nombre}")
+    public ResponseEntity<Boolean> existeDocumentoEnPasoPorNombre(
+            @PathVariable Integer pasoId,
+            @PathVariable String nombre) {
+        boolean existe = carpetaDocumentoService.existeDocumentoPorPasoYNombre(pasoId, nombre);
+        return ResponseEntity.ok(existe);
+}
 
 }

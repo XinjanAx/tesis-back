@@ -58,7 +58,7 @@ public class Paso {
     @Column(name = "paso_fecha_fin")
     private LocalDateTime fechaFin;
 
-    @Column(name = "paso_observacion")
+    @Column(name = "paso_observacion", length = 1000)
     private String observacion;
 
     @ManyToOne(fetch = FetchType.LAZY)

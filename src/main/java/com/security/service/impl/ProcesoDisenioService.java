@@ -1,14 +1,16 @@
 package com.security.service.impl;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
 
-import java.util.List;
-
-import org.apache.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.stereotype.Service;
 
 import com.security.db.Persona;
+import com.security.db.ProcesoDisenio;
+import com.security.repo.IProcesoDisenioRepository;
 /* 
 import com.security.repo.IPersonaRepository;
 import com.security.repo.IProcesoDisenioRepository;
@@ -18,6 +20,7 @@ import com.security.service.IGestorPersonaService;
 import com.security.service.IGestorProcesoService;
 import com.security.service.IProcesoDisenioService;
 import com.security.service.dto.PasoDTO;
+import com.security.service.dto.PersonaLigeroDTO;
 import com.security.service.dto.ProcesoCompletoDisenio;
 import com.security.service.dto.ProcesoDisenioDTO;
 
@@ -29,10 +32,10 @@ import jakarta.transaction.Transactional;
 @Transactional
 public class ProcesoDisenioService implements IProcesoDisenioService{
     
-    /* 
+    
         @Autowired
         private IProcesoDisenioRepository procesoDisenioRepository;
-
+ /*
         @Autowired
         private IPersonaRepository personaRepository;
 */
@@ -46,7 +49,7 @@ public class ProcesoDisenioService implements IProcesoDisenioService{
         private IGestorPersonaService gestorPersonaService;
 
         private final static String ROL_SECRETARIA = "secretaria";
-        private final static String ROL_ADMINISTRADOR = "administrador";
+        private final static String ROL_DIRECTOR = "director";
 
 
         @Override
@@ -61,6 +64,104 @@ public class ProcesoDisenioService implements IProcesoDisenioService{
 
         @Transactional
         public void asignarResponsablesAlproceso(ProcesoCompletoDisenio proceso) {
+            if (proceso == null) {
+                throw new IllegalArgumentException("El proceso no puede ser nulo.");
+            }
+            if (proceso.getPasos() == null || proceso.getPasos().isEmpty()) {
+                throw new IllegalStateException("El proceso no tiene pasos definidos.");
+            }
+
+            // Id del proponente (requiriente) para asignar en los pasos que le corresponden
+            final Integer proponenteId = Optional.ofNullable(proceso.getRequiriente())
+                    .map(PersonaLigeroDTO::getId)
+                    .orElseThrow(() -> new IllegalStateException("El proceso no tiene 'requiriente' definido."));
+
+            // Obtener secretaria y director activos
+            final Persona secretaria = getPersonaActivaPorRol(ROL_SECRETARIA, "secretaria");
+            final Persona director   = getPersonaActivaPorRol(ROL_DIRECTOR,  "director"); // OJO: si el constante real es ROL_DIRECTOR, cámbialo
+
+            final Map<Integer, String> plan = new LinkedHashMap<>();
+                plan.put(1, "PROPONENTE");
+                plan.put(2, "SECRETARIA");
+                plan.put(3, "PROPONENTE");
+                plan.put(4, "DIRECTOR");
+                plan.put(5, "PROPONENTE");
+                plan.put(6, "SECRETARIA");
+                plan.put(7, "PROPONENTE");
+                plan.put(8, "SECRETARIA");
+                plan.put(9, "PROPONENTE");
+                plan.put(10, "SECRETARIA");
+                plan.put(11, "PROPONENTE");
+                plan.put(12, "SECRETARIA");
+                plan.put(13, "PROPONENTE"); 
+                plan.put(14, "SECRETARIA"); 
+                plan.put(15, "PROPONENTE"); 
+                plan.put(16, "SECRETARIA"); 
+                plan.put(17, "SECRETARIA"); 
+
+            // Asignar responsables según plan
+            for (Map.Entry<Integer, String> entry : plan.entrySet()) {
+                final int orden = entry.getKey();
+                final String rol = entry.getValue();
+
+                // Buscar el paso por orden
+                final PasoDTO paso = proceso.getPasos().stream()
+                        .filter(p -> p.getOrden() == orden)
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalStateException("No se encontró el paso con orden " + orden + "."));
+
+                // Determinar el responsable según el rol
+                final int responsableId;
+                final String responsableNombre;
+                switch (rol) {
+                    case "PROPONENTE":
+                        responsableId = proponenteId;
+                        responsableNombre = "proponente (requiriente)";
+                        break;
+                    case "SECRETARIA":
+                        responsableId = secretaria.getId();
+                        responsableNombre = "secretaria: " + secretaria.getNombre();
+                        break;
+                    case "DIRECTOR":
+                                responsableId = director.getId();
+                                responsableNombre = "director: " + director.getNombre();
+                                break;
+                            default:
+                                throw new IllegalStateException("Rol no mapeado: " + rol);
+                        }
+                
+                        try {
+                            this.gestorPasoService.updatePasoResponsable(paso.getId(), responsableId);
+                            System.out.println(String.format(
+                                "Paso (orden=%d, id=%d) asignado a %s (id=%d)",
+                                orden, paso.getId(), responsableNombre, responsableId
+                            ));
+                        } catch (Exception e) {
+                            System.err.println(String.format(
+                                "Error al asignar responsable al paso (orden=%d, id=%d): %s",
+                                orden, paso.getId(), e.getMessage()
+                            ));
+                            throw e; // Propaga para que la transacción marque rollback
+                        }
+                    }
+    
+            System.out.println("\n....................................................................................");
+        }
+
+        // Helper privado para obtener la primera persona activa por rol o lanzar error claro
+        private Persona getPersonaActivaPorRol(String rolConstante, String etiquetaRol) {
+            return this.gestorPersonaService.findPersonasByRol(rolConstante).stream()
+                    .filter(Persona::getActivo)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No hay " + etiquetaRol + " activa para el rol: " + rolConstante));
+        }
+/* 
+
+        @Transactional
+        public void asignarResponsablesAlproceso(ProcesoCompletoDisenio proceso) {
+
+                proceso.getRequiriente().getId();
             // Verificar que el proceso tiene pasos
             if (proceso.getPasos() == null || proceso.getPasos().isEmpty()) {
                     throw new IllegalStateException("El proceso no tiene pasos definidos.");
@@ -82,71 +183,32 @@ public class ProcesoDisenioService implements IProcesoDisenioService{
 
             System.out.println("\n....................................................................................");
 
-            // Paso con orden 3
-            PasoDTO paso3 = proceso.getPasos().stream()
-                            .filter(p -> p.getOrden() == 3)
+            // Paso con orden 4
+            PasoDTO paso4 = proceso.getPasos().stream()
+                            .filter(p -> p.getOrden() == 4)
                             .findFirst()
                             .orElseThrow(() -> new IllegalStateException("No se encontró el paso con orden 3."));
             // Obtener director activa
-            Persona director = gestorPersonaService.findPersonasByRol(ROL_ADMINISTRADOR).stream()
+            Persona director = gestorPersonaService.findPersonasByRol(ROL_DIRRECTOR).stream()
                             .filter(Persona::getActivo)
                             .findFirst()
-                            .orElseThrow(() -> new IllegalStateException("No hay director activa."));
+                            .orElseThrow(() -> new IllegalStateException("No hay director activo."));
             // Actualizar responsable
             try {
-                this.gestorPasoService.updatePasoResponsable(paso3.getId(), director.getId());
-                System.out.println("Paso actualizado con responsable: " + director.getNombre() + " al paso " + paso3.getId());
+                this.gestorPasoService.updatePasoResponsable(paso4.getId(), director.getId());
+                System.out.println("Paso actualizado con responsable: " + director.getNombre() + " al paso " + paso4.getId());
             } catch (Exception e) {
                 System.err.println("Error al asignar responsable al paso 3: " + e.getMessage());
                 e.printStackTrace();
                 throw e; // Lanza nuevamente para que siga siendo capturado como 500
             }
 
-        }
-
-        
-
-                    
-/* 
-        @Override
-        public ProcesoDisenioDTO obtenerProcesoDisenio(Integer id) {
-                ConvertidorProcesoTitulacion convertidor = new ConvertidorProcesoTitulacion();
-                return convertidor.convertirProcesoTitulacion(this.procesoDisenioRepository.findById(id)
-                                .orElseThrow(() -> new EntityNotFoundException("Proceso de titulación no encontrado")));
-        }
+        }*/
 
         @Override
-        public ProcesoDisenioDTO actualizarProcesoDisenio(Integer idProcesoTitulacion,
-                                                            ProcesoDisenioDTO procesoTitulacionDTO) {
-                ProcesoTitulacion procesoExistente = procesoDisenioRepository.findById(idProcesoTitulacion)
-                                .orElseThrow(() -> new EntityNotFoundException("Proceso de titulación no encontrado"));
-
-                Optional.ofNullable(procesoTitulacionDTO.getCalificacionFinal())
-                                .ifPresent(procesoExistente::setCalificacionFinal);
-                Optional.ofNullable(procesoTitulacionDTO.getFechaDefensa())
-                                .ifPresent(procesoExistente::setFechaDefensa);
-                // Optional.ofNullable(procesoTitulacionDTO.getNotaPropuestaProyecto())
-                // .ifPresent(procesoExistente::setNotaPropuestaProyecto);
-                Optional.ofNullable(procesoTitulacionDTO.getNotaLector1()).ifPresent(procesoExistente::setNotaLector1);
-                Optional.ofNullable(procesoTitulacionDTO.getNotaLector2()).ifPresent(procesoExistente::setNotaLector2);
-                Optional.ofNullable(procesoTitulacionDTO.getTutorId()).ifPresent(procesoExistente::setTutorId);
-                Optional.ofNullable(procesoTitulacionDTO.getGrupo()).ifPresent(procesoExistente::setGrupo);
-
-                Optional.ofNullable(procesoTitulacionDTO.getNotaTribunal1())
-                                .ifPresent(procesoExistente::setNotaTribunal1);
-                Optional.ofNullable(procesoTitulacionDTO.getPersonaTribunal1())
-                                .ifPresent(procesoExistente::setPersonaTribunal1);
-                Optional.ofNullable(procesoTitulacionDTO.getNotaTribunal2())
-                                .ifPresent(procesoExistente::setNotaTribunal2);
-                Optional.ofNullable(procesoTitulacionDTO.getPersonaTribunal2())
-                                .ifPresent(procesoExistente::setPersonaTribunal2);
-
-                // Guardar cambios
-                procesoDisenioRepository.save(procesoExistente);
-
-                ConvertidorProcesoTitulacion convertidor = new ConvertidorProcesoTitulacion();
-                ProcesoTitulacionLigeroDTO procesoDTO = convertidor.convertirProcesoTitulacion(procesoExistente);
-                return procesoDTO;
+        public Optional<ProcesoDisenio> obtenerDisenioPorProcesoId(Integer procesoId) {
+                Optional<ProcesoDisenio> proceso = this.procesoDisenioRepository.findById(procesoId);
+                return proceso;
         }
-                */
+
 }

@@ -53,20 +53,6 @@ public class CarpetaDocumentoServiceImpl implements ICarpetaDocumentoService {
         return documentosLigeros;
     }
 
-    // @Override
-    // public List<CarpetaDocumentoLigeroDTO> findAllByPersonaId(Integer idPersona)
-    // {
-    // List<CarpetaDocumento> documentos =
-    // this.carpetaDocumentoRepository.findByPersonaId(idPersona);
-    // if (documentos.isEmpty()) {
-    // throw new EntityNotFoundException("No hay carpeta documentos para la persona
-    // con id: " + idPersona);
-    // }
-    // List<CarpetaDocumentoLigeroDTO> documentosLigeros =
-    // documentos.stream().map(convertidorCarpetaDocumento::convertirALigeroDTO).collect(Collectors.toList());
-    // return documentosLigeros;
-    // }
-
     @Override
     public void deleteById(Integer id) {
         if (!this.carpetaDocumentoRepository.existsById(id)) {
@@ -90,9 +76,10 @@ public class CarpetaDocumentoServiceImpl implements ICarpetaDocumentoService {
     public CarpetaDocumento findByPasoId(Integer idPaso) {
         try {
             CarpetaDocumento documento = this.carpetaDocumentoRepository.findByPasoId(idPaso);
+
+        
             if (documento == null) {
                 throw new EntityNotFoundException("No se encontró un documento para el paso con id: " + idPaso);
-
             }
             return documento;
         } catch (Exception e) {
@@ -116,12 +103,12 @@ public class CarpetaDocumentoServiceImpl implements ICarpetaDocumentoService {
     }
 
     @Override
-    public Boolean existsByIdPaso(Integer id) {
+    public Boolean existeDocumentoPorPasoYNombre(Integer pasoId, String nombre) {
 
         try {
-            return this.carpetaDocumentoRepository.existByIdPaso(id);
+        return this.carpetaDocumentoRepository.existsByPasoIdAndNombre(pasoId, nombre);
         } catch (Exception e) {
-            throw new ServiceException("Error al comprobar si exite el documento para el paso con id: " + id, e);
+            throw new ServiceException("Error al comprobar si exite el documento para el paso con id: " + pasoId, e);
         }
     }
 

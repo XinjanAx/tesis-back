@@ -34,9 +34,6 @@ public class CarpetaDocumento {
     @Column(name ="carp_docu_acept")
     private boolean aprobado;
 
-    @Column(name ="carp_docu_observacion")
-    private String observacion;
-
     @Column(name ="carp_docu_code")
     private String codigo_id;
 

@@ -146,6 +146,8 @@ public class GestorProcesoImpl implements IGestorProcesoService {
         Persona requiriente = this.personaService.findById(procesoDTO.getRequirienteId());
         proceso.setRequiriente(requiriente);
 
+        System.out.println("\nseteando pasos.....................");
+
         List<Paso> pasos = this.gestorPasoService.crearPasos(procesoDTO.getTipoProceso())
                 .stream()
                 .map(pasoDTO -> {
@@ -167,10 +169,9 @@ public class GestorProcesoImpl implements IGestorProcesoService {
                     .forEach((paso -> paso.setResponsable(requiriente)));
 
         } else if (procesoDTO.getTipoProceso().equals(TipoProceso.DISENIO_MAESTRIA.toString())) {
+            System.out.println("\ncreando proceso disenio.....................");
             pasos.stream().filter(paso -> paso.getNombre() == "generacion_documentacion")
                     .forEach((paso -> paso.setResponsable(requiriente)));
-            System.out.println("\nalguna nota ahi.....................");
-
         }
 
         proceso.setPasos(pasos);

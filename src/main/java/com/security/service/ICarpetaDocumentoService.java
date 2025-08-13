@@ -22,6 +22,6 @@ public interface ICarpetaDocumentoService {
 
     public CarpetaDocumentoLigeroDTO updateUrl(CarpetaDocumentoDTO documentoDTO);
 
-    public Boolean existsByIdPaso(Integer pasoId);
+    public Boolean existeDocumentoPorPasoYNombre(Integer pasoId, String nombre);
 
 }

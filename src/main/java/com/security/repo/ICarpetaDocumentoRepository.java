@@ -1,6 +1,7 @@
 package com.security.repo;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -31,7 +32,8 @@ public interface ICarpetaDocumentoRepository extends JpaRepository<CarpetaDocume
     // DocumentoDTO findDTOById(@Param("id") Integer id);
 
     @Transactional
-    @Query("SELECT COUNT(c) > 0 FROM CarpetaDocumento c WHERE c.paso.id = :pasoId")
-    public boolean existByIdPaso(Integer pasoId);
+    @Query("SELECT COUNT(c) > 0 FROM CarpetaDocumento c WHERE c.paso.id = :pasoId AND c.nombre = :nombre")
+    boolean existsByPasoIdAndNombre(@Param("pasoId") Integer pasoId, @Param("nombre") String nombre);
 
+    Optional<CarpetaDocumento> findByPasoIdAndNombre(Integer pasoId, String nombre);
 }

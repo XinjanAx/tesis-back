@@ -16,6 +16,7 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
 
+import java.net.URI;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -58,9 +59,6 @@ public class KeycloakServiceImpl implements IKeycloakService {
 
     @Override
     public String createUser(String username, String email, List<String> rolesToAssign) {
-        // Usar un Set para evitar roles duplicados
-
-
         System.out.println("Roles recibidos desde el frontend: ..................\n" + rolesToAssign);
 
         Set<String> keycloakRolesToAssign = mapRolesToKeycloakRoles(rolesToAssign);
@@ -71,42 +69,48 @@ public class KeycloakServiceImpl implements IKeycloakService {
         user.setEnabled(true);
         user.setEmailVerified(true);
 
-        // Crear el usuario en Keycloak
         Response response = null;
         String userId = null;
+
         try {
             response = getKeycloak().users().create(user);
-            userId = response.getLocation().getPath()
-                    .substring(response.getLocation().getPath().lastIndexOf("/") + 1);
+
+            if (response.getStatus() != 201) {
+                String errorMessage = response.readEntity(String.class);
+                throw new RuntimeException("Error al crear usuario. Status: " + response.getStatus() + ", Detalle: " + errorMessage);
+            }
+
+            URI location = response.getLocation();
+            if (location == null) {
+                throw new RuntimeException("La creación del usuario no devolvió una ubicación (Location header es null)");
+            }
+
+            userId = location.getPath().substring(location.getPath().lastIndexOf("/") + 1);
 
             List<RoleRepresentation> roles = getClientRoles().stream()
                     .filter(role -> keycloakRolesToAssign.contains(role.getName()))
                     .collect(Collectors.toList());
-            
-                    System.out.println("Roles que se asignarán realmente: ................\n" + roles.stream().map(RoleRepresentation::getName).toList());
+
+            System.out.println("Roles que se asignarán realmente: ................\n" + roles.stream().map(RoleRepresentation::getName).toList());
 
             assignRolesToUser(userId, roles);
             System.out.println("Roles asignados a usuario con ID \n" + userId);
-/* 
-            // Enviar correo para que el usuario configure su contraseña
-            keycloakProvider.getKeycloak()
-            .realm(realmName)
-            .users()
-            .get(userId)
-            .executeActionsEmail(Arrays.asList("UPDATE_PASSWORD"));
-*/
+
+            // Si deseas activar el envío de correo:
+            // keycloakProvider.getKeycloak().realm(realmName).users().get(userId).executeActionsEmail(Arrays.asList("UPDATE_PASSWORD"));
+
             return userId;
 
         } catch (Exception e) {
-            //return null;
-            this.deleteUser(userId);
+            if (userId != null) {
+                this.deleteUser(userId);
+            }
             throw new RuntimeException("Error al crear el usuario en Keycloak en createUser de KeycloakService", e);
         } finally {
             if (response != null) {
-                response.close(); // Cerrar la respuesta para evitar fugas
+                response.close();
             }
         }
-
     }
 
     @Override
@@ -186,7 +190,6 @@ public class KeycloakServiceImpl implements IKeycloakService {
 
     @Override
     public String updateUserRoles(String userId, List<String> newRoles) {
-
         Set<String> keycloakRolesToAssign = mapRolesToKeycloakRoles(newRoles);
 
         List<RoleRepresentation> availableRoles = getClientRoles();
@@ -204,5 +207,4 @@ public class KeycloakServiceImpl implements IKeycloakService {
     private Set<String> mapRolesToKeycloakRoles(List<String> roles) {
         return new HashSet<>(roles);
     }
-
 }

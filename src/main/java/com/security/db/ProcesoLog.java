@@ -58,7 +58,7 @@ public class ProcesoLog {
     @Column(name = "proc_log_paso_estado_descripcion")
     private String pasoEstadoDescripcion;
 
-    @Column(name = "proc_log_observacion")
+    @Column(name = "proc_log_observacion", length = 1000)
     private String pasoObservacion;
 
     @Column(name = "proc_log_fecha_cambio")

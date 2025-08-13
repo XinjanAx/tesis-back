@@ -2,6 +2,7 @@ package com.security.service.impl;
 
 import java.util.Optional;
 
+import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -51,7 +52,7 @@ public class GestorCarpetaDocumentoServiceImpl implements IGestorCarpetaDocument
         documento.setUrl(documentoDTO.getUrl());
         documento.setAprobado(documentoDTO.isAprobado());
         documento.setNombre(documentoDTO.getNombre());
-        documento.setObservacion(documentoDTO.getObservacion());
+        documento.setCodigo_id(documentoDTO.getCode());
         documento.setProceso(this.procesoService.findById(documentoDTO.getProcesoId()));
         documento.setPaso(this.pasoService.findById(documentoDTO.getPasoId()));
 
@@ -60,12 +61,23 @@ public class GestorCarpetaDocumentoServiceImpl implements IGestorCarpetaDocument
         return convertidorDocumento.convertirALigeroDTO(documentoActual);
     }
 
-    @Override
-    public CarpetaDocumentoLigeroDTO updateUrlByIdPaso(CarpetaDocumentoDTO documentoDTO) {
-        CarpetaDocumento documento = this.documentoService.findByPasoId(documentoDTO.getPasoId());
-        documento.setUrl(documentoDTO.getUrl());
-        CarpetaDocumento documentoActual = this.documentoRepository.save(documento);
-        return convertidorDocumento.convertirALigeroDTO(documentoActual);
+@Override
+public CarpetaDocumentoLigeroDTO updateUrlByPasoIdAndNombre(Integer pasoId, String nombre, String nuevaUrl) {
+    try {
+        Optional<CarpetaDocumento> optionalDocumento = documentoRepository.findByPasoIdAndNombre(pasoId, nombre);
+
+        if (optionalDocumento.isPresent()) {
+            CarpetaDocumento documento = optionalDocumento.get();
+            documento.setUrl(nuevaUrl);
+            CarpetaDocumento actualizado = documentoRepository.save(documento);
+            return convertidorDocumento.convertirALigeroDTO(actualizado);
+        } else {
+            throw new ServiceException("No se encontró un documento con pasoId: " + pasoId + " y nombre: " + nombre);
+        }
+    } catch (Exception e) {
+        throw new ServiceException("Error al actualizar documento", e);
     }
+}
+
 
 }
