@@ -58,7 +58,7 @@ public class KeycloakServiceImpl implements IKeycloakService {
     }
 
     @Override
-    public String createUser(String username, String email, List<String> rolesToAssign) {
+    public String createUser(String username, String email, String nombre, String apellido, List<String> rolesToAssign) {
         System.out.println("Roles recibidos desde el frontend: ..................\n" + rolesToAssign);
 
         Set<String> keycloakRolesToAssign = mapRolesToKeycloakRoles(rolesToAssign);
@@ -66,8 +66,11 @@ public class KeycloakServiceImpl implements IKeycloakService {
         UserRepresentation user = new UserRepresentation();
         user.setUsername(username);
         user.setEmail(email);
+        user.setFirstName(nombre);
+        user.setLastName(apellido);
         user.setEnabled(true);
         user.setEmailVerified(true);
+
 
         Response response = null;
         String userId = null;
@@ -95,9 +98,6 @@ public class KeycloakServiceImpl implements IKeycloakService {
 
             assignRolesToUser(userId, roles);
             System.out.println("Roles asignados a usuario con ID \n" + userId);
-
-            // Si deseas activar el envío de correo:
-            // keycloakProvider.getKeycloak().realm(realmName).users().get(userId).executeActionsEmail(Arrays.asList("UPDATE_PASSWORD"));
 
             return userId;
 

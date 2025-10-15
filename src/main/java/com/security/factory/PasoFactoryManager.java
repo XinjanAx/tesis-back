@@ -8,11 +8,8 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.security.db.Paso;
 import com.security.db.enums.TipoProceso;
 import com.security.factory.concret.DisenioPasoFactory;
-import com.security.factory.concret.PagoDocentePasoFactory;
-import com.security.factory.concret.TitulacionPasoFactory;
 import com.security.service.dto.PasoDTO;
 
 @Component
@@ -22,8 +19,6 @@ public class PasoFactoryManager {
 
     @Autowired
     public PasoFactoryManager(IPasoFactory procesoEspecifico) {
-        //factoryMap.put(TipoProceso.PAGO_DOCENTE.toString(), new PagoDocentePasoFactory());
-        //factoryMap.put(TipoProceso.TITULACION.toString(), new TitulacionPasoFactory());
         factoryMap.put(TipoProceso.DISENIO_MAESTRIA.toString(), new DisenioPasoFactory());
     }
 

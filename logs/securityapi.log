@@ -1,0 +1,6 @@
+2025-10-13T09:09:46.386-05:00  WARN 16664 --- [securityapi] [HikariPool-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1d10h19m55s351ms691µs100ns).
+2025-10-13T09:24:58.312-05:00  INFO 16664 --- [securityapi] [SpringApplicationShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2025-10-13T09:24:58.361-05:00  INFO 16664 --- [securityapi] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2025-10-13T09:24:58.437-05:00  INFO 16664 --- [securityapi] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-13T09:24:58.499-05:00  INFO 16664 --- [securityapi] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-10-13T09:25:01.864-05:00  INFO 16664 --- [securityapi] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

@@ -1,10 +1,12 @@
 package com.security.service.impl;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +17,7 @@ import com.security.service.IKeycloakService;
 import com.security.service.IPersonaService;
 import com.security.service.dto.PersonaDTO;
 import com.security.service.dto.utils.Convertidor;
+import com.security.util.KeycloakProvider;
 
 import jakarta.transaction.Transactional;
 
@@ -34,6 +37,12 @@ public class GestorUsuarioImpl implements IGestorUsurio {
     @Autowired
     private Convertidor convertidor;
 
+    @Autowired
+    private KeycloakProvider keycloakProvider;
+
+    @Value("${keycloak.realm.name}")
+    private String realmName;
+
     // Metodo para ingresar un nuevo registro de usuario
     @Override
     public PersonaDTO createUser(PersonaDTO personaDTO) {
@@ -41,7 +50,10 @@ public class GestorUsuarioImpl implements IGestorUsurio {
         String idUser = this.keycloakService.createUser(
                 personaDTO.getCedula(),
                 personaDTO.getCorreo(),
-                personaDTO.getRoles());
+                personaDTO.getNombre(),
+                personaDTO.getApellido(),
+                personaDTO.getRoles()
+                );
 
         if (idUser == null) {
             throw new RuntimeException("Error al crear el usuario en Keycloak");
@@ -49,7 +61,11 @@ public class GestorUsuarioImpl implements IGestorUsurio {
 
         personaDTO.setIdKeycloak(idUser);
         try {
-            return this.gestorPersonaService.insertar(personaDTO);
+            PersonaDTO p = this.gestorPersonaService.insertar(personaDTO);
+            // Si deseas activar el envío de correo:
+            keycloakProvider.getKeycloak().realm(realmName).users().get(idUser).executeActionsEmail(Arrays.asList("UPDATE_PASSWORD"));
+            return p;
+            
         } catch (Exception e) {
             try {
                 this.keycloakService.deleteUser(idUser); // Intentar eliminar en Keycloak

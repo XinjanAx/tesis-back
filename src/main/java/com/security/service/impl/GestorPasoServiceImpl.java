@@ -1,6 +1,7 @@
 package com.security.service.impl;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,9 @@ public class GestorPasoServiceImpl implements IGestorPasoService {
     @Autowired
     private PasoFactoryManager factoryManager;
 
+    @Autowired
+    private EmailPasoRechazado emailRechazado;
+
     @Override
     public List<PasoDTO> crearPasos(String proceso) {
         return this.factoryManager.generarPasosPorProceso(proceso);
@@ -83,6 +87,9 @@ public class GestorPasoServiceImpl implements IGestorPasoService {
 
         paso.setEstado(Estado.valueOf(pasoDTO.getEstado()));
 
+
+
+
         if (pasoDTO.getObservacion() != null)
             paso.setObservacion(pasoDTO.getObservacion());
         paso.setDescripcionEstado(pasoDTO.getDescripcionEstado() == null
@@ -98,6 +105,15 @@ public class GestorPasoServiceImpl implements IGestorPasoService {
             paso.setFechaInicio(null);
             paso.setFechaFin(null);
         }
+        
+
+        if(pasoDTO.getDescripcionEstado().equalsIgnoreCase("Rechazado")){
+            List<String> obs = new ArrayList<>();
+            obs.add(pasoDTO.getObservacion());
+            emailRechazado.sendFromBackend(paso, obs);
+        }
+       
+        
 
         this.gestorProcesoLogService.insertarProcesoLog(paso, Evento.ESTADO);
         return paso; // Guarda los cambios

@@ -22,56 +22,97 @@ public class DisenioPasoFactory implements IPasoFactory {
     public List<PasoDTO> generatePasos() {
         List<PasoDTO> pasos = new ArrayList<>();
 
-        pasos.add(this.crearPaso("generacion_documentacion", 1, "Aquí se sube la documentación",
-                Estado.EN_CURSO, EstadoHelper.getDescripcionPorIndice(Estado.EN_CURSO, 0), LocalDateTime.now(), "proponente"));
+                pasos.add(this.crearPaso("Presentar perfil y cronograma", 1,
+                        "Presentar perfil y cronograma",
+                        Estado.EN_CURSO, EstadoHelper.getDescripcionPorIndice(Estado.EN_CURSO, 0), LocalDateTime.now(), "proponente"));
 
-        pasos.add(this.crearPaso("revision_secretaria", 2, "Secretaría revisa la documentación",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+                pasos.add(this.crearPaso("Evaluación del perfil y cronograma", 2,
+                        "Evaluación del perfil y cronograma (Consejo de Posgrado)",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
 
-        pasos.add(this.crearPaso("correccion_sec", 3, "Corrección de observaciones de Secretaría",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+                pasos.add(this.crearPaso("Corrección del perfil/cronograma", 3,
+                        "Corrección del perfil/cronograma",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
 
-        pasos.add(this.crearPaso("revision_direccion_p", 4, "Dirección de posgrado revisa el proceso",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "director"));
+                pasos.add(this.crearPaso("Asesoría de la Unidad de Posgrado", 4,
+                        "Asesoría de la Unidad de Posgrado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "director"));
 
-        pasos.add(this.crearPaso("correccion_direccion_p", 5, "Corrección de observaciones de Dirección de posgrado",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+                pasos.add(this.crearPaso("Desarrollar programa y anexos", 5,
+                        "Desarrollar programa y anexos",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
 
-        pasos.add(this.crearPaso("revision_consejo_p", 6, "Consejo de posgrado revisa el proceso",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+                pasos.add(this.crearPaso("Revisión de documentación", 6,
+                        "Revisión de documentación",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
 
-        pasos.add(this.crearPaso("correccion_consejo_p", 7, "Corrección de observaciones del Consejo de Posgrado",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+                pasos.add(this.crearPaso("Corrección solicitada por Secretaría", 7,
+                        "Corrección solicitada por Secretaría",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
 
-        pasos.add(this.crearPaso("revision_consejo_fac", 8, "Consejo Directivo de Facultad revisa el proceso",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+                pasos.add(this.crearPaso("Revisión de Dirección de Posgrado", 8,
+                        "Revisión de Dirección de Posgrado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "director"));
 
-        pasos.add(this.crearPaso("correccion_fac", 9, "Corrección de observaciones del Consejo de Facultad",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+                pasos.add(this.crearPaso("Corrección solicitada por Dirección de Posgrado", 9,
+                        "Corrección solicitada por Dirección de Posgrado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
 
-        pasos.add(this.crearPaso("revision_direccion_gen", 10, "Dirección General de Posgrado revisa el proceso",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+                pasos.add(this.crearPaso("Revisión del Consejo de Posgrado", 10,
+                        "Revisión del Consejo de Posgrado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
 
-        pasos.add(this.crearPaso("correccion_direccion_gen", 11, "Corrección de observaciones de Dirección General",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+                pasos.add(this.crearPaso("Corrección solicitada por el Consejo de Posgrado", 11,
+                        "Corrección solicitada por el Consejo de Posgrado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
 
-        pasos.add(this.crearPaso("revision_vicerrectorado", 12, "Vicerrectorado Académico revisa el proceso",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+                pasos.add(this.crearPaso("Revisión del Consejo de Facultad", 12,
+                        "Revisión del Consejo de Facultad",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
 
-        pasos.add(this.crearPaso("correccion_vicerrectorado", 13, "Corrección de observaciones del Vicerrectorado Académico",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+                pasos.add(this.crearPaso("Corrección solicitada por el Consejo de Facultad", 13,
+                        "Corrección solicitada por el Consejo de Facultad",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
 
-        pasos.add(this.crearPaso("revision_consejo_vice", 14, "Consejo de Vicerrectorado revisa el proceso",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+                pasos.add(this.crearPaso("Revisión de la Dirección General de Posgrado", 14,
+                        "Revisión de la Dirección General de Posgrado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
 
-        pasos.add(this.crearPaso("correccion_cons_vice", 15, "Corrección de observaciones del Consejo de Vicerrectorado",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+                pasos.add(this.crearPaso("Corrección solicitada por la Dirección General", 15,
+                        "Corrección solicitada por la Dirección General",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
 
-        pasos.add(this.crearPaso("revision_HCU", 16, "HCU revisa el proceso",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+                pasos.add(this.crearPaso("Revisión del Vicerrectorado Académico", 16,
+                        "Revisión del Vicerrectorado Académico",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
 
-        pasos.add(this.crearPaso("revision_CES", 17, "CES revisa el proceso",
-                Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+                pasos.add(this.crearPaso("Corrección solicitada por el Vicerrectorado", 17,
+                        "Corrección solicitada por el Vicerrectorado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+
+                pasos.add(this.crearPaso("Revisión del Consejo de Vicerrectorado", 18,
+                        "Revisión del Consejo de Vicerrectorado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+
+                pasos.add(this.crearPaso("Corrección solicitada por el Consejo de Vicerrectorado", 19,
+                        "Corrección solicitada por el Consejo de Vicerrectorado",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+
+                pasos.add(this.crearPaso("Revisión HCU", 20,
+                        "Revisión HCU",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+
+                pasos.add(this.crearPaso("Corrección HCU", 21,
+                        "Corrección HCU",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
+
+                pasos.add(this.crearPaso("Revisión CES", 22,
+                        "Revisión CES",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "secretaria"));
+
+                pasos.add(this.crearPaso("Corrección CES", 23,
+                        "Corrección CES",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
 
                 return pasos;
     }

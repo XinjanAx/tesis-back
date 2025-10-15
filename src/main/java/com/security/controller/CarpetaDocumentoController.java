@@ -55,15 +55,6 @@ public class CarpetaDocumentoController {
     }
 
 
-    // @GetMapping(path="/persona/{id}", produces =
-    // MediaType.APPLICATION_JSON_VALUE)
-    // public ResponseEntity<?>
-    // buscarDocumentosPorIdPersona(@PathVariable(name="id") Integer id){
-    // return new
-    // ResponseEntity<>(this.carpetaDocumentoService.findAllByPersonaId(id),
-    // HttpStatus.OK);
-    // }
-
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> insertar(@RequestBody CarpetaDocumentoDTO documentoDTO) {
         return new ResponseEntity<>(this.gestorCarpetaDocumento.insert(documentoDTO), HttpStatus.OK);

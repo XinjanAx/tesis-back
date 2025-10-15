@@ -8,7 +8,7 @@ import com.security.service.dto.UserDTO;
 
 public interface IKeycloakService {
 
-    public String createUser(String username, String email, List<String> roles);
+    public String createUser(String username, String email, String nombre, String apellido, List<String> roles);
 
     public List<UserDTO> getUsers();
 
