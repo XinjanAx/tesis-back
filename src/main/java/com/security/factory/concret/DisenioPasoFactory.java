@@ -21,6 +21,10 @@ public class DisenioPasoFactory implements IPasoFactory {
     @Transactional
     public List<PasoDTO> generatePasos() {
         List<PasoDTO> pasos = new ArrayList<>();
+        
+                pasos.add(this.crearPaso("Revisión de Dirección fantasma", 99,
+                        "Paso fantasma para q el director pueda ver el proceso",
+                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "director"));
 
                 pasos.add(this.crearPaso("Presentar perfil y cronograma", 1,
                         "Presentar perfil y cronograma",
@@ -45,14 +49,6 @@ public class DisenioPasoFactory implements IPasoFactory {
                 pasos.add(this.crearPaso("Corrección de documentación", 6,
                         "Corrección solicitada por Posgrado FING",
                         Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "proponente"));
-
-
-
-                pasos.add(this.crearPaso("Revisión de Dirección fantasma", 99,
-                        "Paso fantasma para q el director pueda ver el proceso",
-                        Estado.PENDIENTE, EstadoHelper.getDescripcionPorIndice(Estado.PENDIENTE, 0), null, "director"));
-
-
 
                 pasos.add(this.crearPaso("Revisión de Decanato de Facultad", 7,
                         "Revisión del Consejo de Facultad",
