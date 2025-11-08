@@ -7,15 +7,10 @@ import org.springframework.stereotype.Component;
 
 import com.security.db.Proceso;
 import com.security.db.ProcesoDisenio;
-import com.security.db.ProcesoPagoDocente;
-import com.security.db.ProcesoTitulacion;
 import com.security.service.dto.ProcesoCompletoDTO;
 import com.security.service.dto.ProcesoCompletoDisenio;
-import com.security.service.dto.ProcesoCompletoPagoDocenteDTO;
-import com.security.service.dto.ProcesoCompletoTitulacionDTO;
 import com.security.service.dto.ProcesoDTO;
-import com.security.service.dto.ProcesoDisenioDTO;
-import com.security.service.dto.ProcesoPagoDocenteDTO;
+
 
 @Component
 public class ConvertidorProceso {
@@ -31,15 +26,7 @@ public class ConvertidorProceso {
 
         ProcesoCompletoDTO procesoDTO = null;
 
-        if (procesoEspecifico instanceof ProcesoPagoDocente) {
-            ProcesoPagoDocente pagoDocente = (ProcesoPagoDocente) procesoEspecifico;
-            procesoDTO = new ProcesoCompletoPagoDocenteDTO(pagoDocente);
-
-        } else if (procesoEspecifico instanceof ProcesoTitulacion) {
-            ProcesoTitulacion titulacion = (ProcesoTitulacion) procesoEspecifico;
-            procesoDTO = new ProcesoCompletoTitulacionDTO(titulacion);
-        
-        } else if (procesoEspecifico instanceof ProcesoDisenio) {
+        if (procesoEspecifico instanceof ProcesoDisenio) {
             ProcesoDisenio disenio = (ProcesoDisenio) procesoEspecifico;
             procesoDTO = new ProcesoCompletoDisenio(disenio);
         } else {
@@ -50,11 +37,7 @@ public class ConvertidorProceso {
         if (procesoDTO != null) {
             Proceso proceso;
         
-            if (procesoEspecifico instanceof ProcesoPagoDocente) {
-                proceso = ((ProcesoPagoDocente) procesoEspecifico).getProceso();
-            } else if (procesoEspecifico instanceof ProcesoTitulacion) {
-                proceso = ((ProcesoTitulacion) procesoEspecifico).getProceso();
-            } else if (procesoEspecifico instanceof ProcesoDisenio) {
+            if (procesoEspecifico instanceof ProcesoDisenio) {
                 proceso = ((ProcesoDisenio) procesoEspecifico).getProceso();
             }else {
                 proceso = null;
@@ -103,17 +86,5 @@ public class ConvertidorProceso {
         return procesoDTO;
     }
 
-    public ProcesoPagoDocenteDTO convertirProcesoPagoDocenteALigeroDTO(Proceso proceso) {
-
-        ProcesoPagoDocenteDTO procesoDTO = new ProcesoPagoDocenteDTO();
-        procesoDTO.setId(proceso.getId());
-        procesoDTO.setDescripcion(proceso.getDescripcion());
-        procesoDTO.setFechaInicio(proceso.getFechaInicio());
-        // procesoDTO.setModalidadVirtual(proceso.getProcesoPagoDocente().getModalidadVirtual());
-        procesoDTO.setFechaFin(proceso.getFechaFin());
-        procesoDTO.setFinalizado(proceso.getFinalizado());
-        procesoDTO.setTipoProceso(proceso.getTipoProceso().toString());
-        return procesoDTO;
-    }
 
 }

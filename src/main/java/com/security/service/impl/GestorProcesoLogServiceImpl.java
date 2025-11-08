@@ -3,9 +3,6 @@ package com.security.service.impl;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +16,6 @@ import com.security.db.enums.PasoTitulacion;
 import com.security.service.IGestorProcesoLogService;
 import com.security.service.IPersonaService;
 import com.security.service.IProcesoLogService;
-import com.security.service.dto.PasoDTO;
 import com.security.service.dto.ProcesoLogDTO;
 
 import jakarta.transaction.Transactional;

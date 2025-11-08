@@ -73,13 +73,6 @@ public class PasoController {
         return ResponseEntity.ok(ultimoPaso);
     }
 
-    // @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    // public ResponseEntity<?> actualizarEstadoPorId(@RequestParam Integer idPaso,
-    // @RequestParam String estado){
-    // return new ResponseEntity<>(this.pasoService.updateEstado(idPaso, estado),
-    // null, HttpStatus.OK);
-    // }
-
     @PutMapping(path = "/{idPaso}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> actualizarPasoById(@PathVariable(name = "idPaso") Integer idPaso,
             @RequestBody PasoDTO pasoDTO) {

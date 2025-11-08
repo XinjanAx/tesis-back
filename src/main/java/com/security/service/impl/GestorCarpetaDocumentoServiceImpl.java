@@ -8,11 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.security.db.CarpetaDocumento;
-import com.security.db.Paso;
-import com.security.db.enums.Estado;
 import com.security.exception.CustomException;
 import com.security.repo.ICarpetaDocumentoRepository;
-import com.security.service.ICarpetaDocumentoService;
 import com.security.service.IGestorCarpetaDocumento;
 import com.security.service.IPasoService;
 import com.security.service.IProcesoService;
@@ -29,8 +26,6 @@ public class GestorCarpetaDocumentoServiceImpl implements IGestorCarpetaDocument
     @Autowired
     private ICarpetaDocumentoRepository documentoRepository;
 
-    @Autowired
-    private ICarpetaDocumentoService documentoService;
     @Autowired
     private IProcesoService procesoService;
 

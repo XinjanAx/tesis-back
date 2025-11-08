@@ -8,43 +8,30 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import com.security.db.CarpetaDocumento;
 import com.security.db.Paso;
 import com.security.db.Persona;
 import com.security.db.Proceso;
 import com.security.db.ProcesoDisenio;
-import com.security.db.ProcesoPagoDocente;
-import com.security.db.ProcesoTitulacion;
 import com.security.db.enums.Estado;
 import com.security.db.enums.Evento;
 import com.security.db.enums.TipoProceso;
-import com.security.exception.CustomException;
 import com.security.repo.ICarpetaDocumentoRepository;
 import com.security.repo.IPasoRepository;
 import com.security.repo.IProcesoDisenioRepository;
 import com.security.repo.IProcesoLogRepository;
-import com.security.repo.IProcesoPagoDocenteRepository;
 import com.security.repo.IProcesoRepository;
-import com.security.repo.IProcesoTitulacionRepository;
 import com.security.service.IGestorPasoService;
-import com.security.service.IGestorPersonaService;
 import com.security.service.IGestorProcesoLogService;
 import com.security.service.IGestorProcesoService;
-import com.security.service.IPasoService;
 import com.security.service.IPersonaService;
 import com.security.service.IProcesoService;
 import com.security.service.IRolService;
 import com.security.service.dto.MiProcesoDTO;
 import com.security.service.dto.ProcesoDTO;
-import com.security.service.dto.ProcesoPagoDocenteDTO;
 import com.security.service.dto.ProcesoPasoDocumentoDTO;
-import com.security.service.dto.ProcesoDisenioDTO;
-import com.security.service.dto.utils.ConvertidorCarpetaDocumento;
 import com.security.service.dto.utils.ConvertidorPaso;
-import com.security.service.dto.utils.ConvertidorPersona;
 import com.security.service.dto.utils.ConvertidorProceso;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -79,10 +66,6 @@ public class GestorProcesoImpl implements IGestorProcesoService {
     @Autowired
     private IGestorPasoService gestorPasoService;
     @Autowired
-    private IProcesoPagoDocenteRepository procesoPagoDocenteRepository;
-    @Autowired
-    private IProcesoTitulacionRepository procesoTitulacionRepository;
-    @Autowired
     private IProcesoDisenioRepository procesoDisenioRepository;
 
     @Autowired
@@ -113,16 +96,7 @@ public class GestorProcesoImpl implements IGestorProcesoService {
     private Object insertarProcesoEspecifico(Proceso proceso, ProcesoDTO procesoDTO) {
         System.out.println("entroooooooooooo...............");
 
-        if (procesoDTO.getTipoProceso().equals(TipoProceso.PAGO_DOCENTE.toString())) {
-            ProcesoPagoDocenteDTO procesoPDDTO = (ProcesoPagoDocenteDTO) procesoDTO;
-            ProcesoPagoDocente pagoDocente = new ProcesoPagoDocente();
-            proceso.setDescripcion("En este proceso se realiza el trámite de pago para un docente");
-            pagoDocente.setProceso(proceso);
-            pagoDocente.setModalidadVirtual(procesoPDDTO.getModalidadVirtual());
-            System.out.println("..........................llego");
-            return procesoPagoDocenteRepository.save(pagoDocente);
-        } else if (procesoDTO.getTipoProceso().equals(TipoProceso.DISENIO_MAESTRIA.toString())) {
-            ProcesoDisenioDTO procesoDisDTO = (ProcesoDisenioDTO) procesoDTO;
+        if (procesoDTO.getTipoProceso().equals(TipoProceso.DISENIO_MAESTRIA.toString())) {
             ProcesoDisenio disenio = new ProcesoDisenio();
             proceso.setDescripcion("En este proceso se realiza el trámite de proponer una nueva maestría");
             disenio.setProceso(proceso);
@@ -196,8 +170,6 @@ public class GestorProcesoImpl implements IGestorProcesoService {
     // aaaaaaasdasdasdasd
     @Override
     public void delete(Integer id) {
-        this.procesoPagoDocenteRepository.deleteById(id);
-        this.procesoTitulacionRepository.deleteById(id);
         this.procesoDisenioRepository.deleteById(id);
         carpetaDocumentoRepository.deleteByProcesoId(id);
         pasoRepository.deleteByProcesoId(id);
@@ -208,15 +180,9 @@ public class GestorProcesoImpl implements IGestorProcesoService {
 
     @Override
     public Object findByIdCompletoDTO(Integer id) {
-        Optional<ProcesoPagoDocente> pago = this.procesoPagoDocenteRepository.findById(id);
-        Optional<ProcesoTitulacion> titulacion = this.procesoTitulacionRepository.findById(id);
         Optional<ProcesoDisenio> disenio = this.procesoDisenioRepository.findById(id);
         Object proceso;
-        if (pago.isPresent()) {
-            proceso = pago.get();
-        } else if (titulacion.isPresent()) {
-            proceso = titulacion.get();
-        } else if (disenio.isPresent()) {
+        if (disenio.isPresent()) {
             proceso = disenio.get();
         } else {
             throw new IllegalArgumentException("findByIdCompletoDTO Tipo de proceso desconocido");
@@ -228,17 +194,6 @@ public class GestorProcesoImpl implements IGestorProcesoService {
     public List<MiProcesoDTO> findMisProcesos() {
         return this.procesoRepository.findMisProcesos();
     }
-
-    // devuelve la lista de MiProceso en procesos donde soy responsable de un
-    // proceso
-    // en el caso del coordinador si se le mostraría,
-    // funciona siempre y cuando sea responsable de almenos un paso,
-    // si es que hubiera un proceso en el que el requiriente no interviene en el
-    // programa como responsable
-    // no es suficiente, el metodo anterior me daria la info
-    // pero en el flujo normal, suele ser ambos, asi que toca añadir logica si es
-    // que en el futuro
-    // se llega a esos casos, por el momento no es necesario
     @Override
     public List<MiProcesoDTO> findMisProcesosByResponsableId(Integer responsableId) {
         return this.procesoRepository.findMisProcesosByResponsableId(responsableId);

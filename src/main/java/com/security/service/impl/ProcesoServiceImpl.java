@@ -1,18 +1,11 @@
 package com.security.service.impl;
 
-import java.time.LocalDateTime;
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.security.db.Proceso;
-import com.security.db.enums.TipoProceso;
-import com.security.exception.CustomException;
 import com.security.repo.IProcesoRepository;
 import com.security.service.IProcesoService;
-import com.security.service.dto.ProcesoCompletoDTO;
-import com.security.service.dto.ProcesoCompletoTitulacionDTO;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
