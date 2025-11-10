@@ -4,8 +4,6 @@ import java.time.LocalDateTime;
 
 import com.security.db.enums.Evento;
 
-import jakarta.persistence.Column;
-
 import lombok.Data;
 
 @Data

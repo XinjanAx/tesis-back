@@ -1,9 +1,7 @@
 package com.security.service.dto;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-import com.security.db.enums.Estado;
 import com.security.db.enums.TipoProceso;
 
 import lombok.Data;

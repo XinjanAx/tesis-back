@@ -1,7 +1,5 @@
 package com.security.controller;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,8 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.security.service.IGestorProcesoService;
-import com.security.service.IProcesoService;
-import com.security.service.dto.MiProcesoDTO;
 import com.security.service.dto.ProcesoDTO;
 
 import jakarta.validation.Valid;
@@ -28,8 +24,6 @@ import jakarta.validation.Valid;
 @RequestMapping("/proceso")
 public class ProcesoController {
 
-    @Autowired
-    private IProcesoService procesoService;
 
     @Autowired
     private IGestorProcesoService gestorProceso;

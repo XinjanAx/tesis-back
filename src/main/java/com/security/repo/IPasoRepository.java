@@ -10,7 +10,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.security.db.Paso;
-import com.security.db.Proceso;
 import com.security.service.dto.PasoDTO;
 
 public interface IPasoRepository extends JpaRepository<Paso, Integer> {

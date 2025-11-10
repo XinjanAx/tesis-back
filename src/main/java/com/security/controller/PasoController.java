@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.security.service.IGestorPasoService;
@@ -33,29 +32,11 @@ public class PasoController {
     @Autowired
     private IGestorValidacionesService gestorValidacionesService;
 
-    /*
-     * @GetMapping(path = "/{proceso}", produces = MediaType.APPLICATION_JSON_VALUE)
-     * public ResponseEntity<?> crearPasos(@PathVariable String proceso){
-     * return new ResponseEntity<>(this.procesoPasoService.crearPasos(proceso),
-     * null, HttpStatus.OK);
-     * }
-     */
 
     @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> buscarPorId(@PathVariable(name = "id") Integer id) {
         return new ResponseEntity<>(this.pasoService.findById(id), null, HttpStatus.OK);
     }
-
-    /*
-     * @GetMapping(path = "proceso/{idProceso}", produces =
-     * MediaType.APPLICATION_JSON_VALUE)
-     * public ResponseEntity<?> buscarPasosDTOPorProcesoId(@PathVariable(name =
-     * "idProceso") Integer idProceso) {
-     * return new
-     * ResponseEntity<>(this.gestorPasoService.findPasosDTOByProcesoId(idProceso),
-     * null, HttpStatus.OK);
-     * }
-     */
 
     @GetMapping(path = "proceso/{idProceso}/ultimo", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> buscarUltimoPasoPorProcesoId(@PathVariable(name = "idProceso") Integer idProceso) {
