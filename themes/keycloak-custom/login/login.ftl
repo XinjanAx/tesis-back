@@ -2,6 +2,7 @@
 <#import "template.ftl" as layout>
 <@layout.registrationLayout displayInfo=false displayMessage=false; section>
 </@layout.registrationLayout>  -->
+
 <#import "template.ftl" as layout>
 <#import "field.ftl" as field>
 <#import "buttons.ftl" as buttons>
@@ -126,6 +127,10 @@
         color: #9ca3af;
         margin-top:0.5rem;
         font-size:0.75rem;
+    }
+    #kc-header,
+    #kc-header-wrapper {
+      display: none !important;
     }
     </style>
 

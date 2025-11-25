@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.security.db.Rol;
@@ -17,7 +19,7 @@ public interface IRolRepository extends JpaRepository<Rol, Integer>{
 
     public List<Rol> findByNombreIn(List<String> names);
 
-    // @Query("SELECT r FROM Rol r JOIN r.personas p WHERE p.id = :id")
-    // List<Rol> findRolesByPersonaId(@Param("id") Integer id);
+    @Query("SELECT CASE WHEN COUNT(r) > 0 THEN TRUE ELSE FALSE END FROM Rol r WHERE r.nombre = :nombre")
+    Boolean existsByNombre(@Param("nombre") String nombre);
     
 }

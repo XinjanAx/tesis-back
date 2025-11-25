@@ -14,20 +14,7 @@ import com.security.service.dto.ProcesoPasoDocumentoDTO;
 @Repository
 public interface IProcesoRepository extends JpaRepository<Proceso, Integer> {
 
-        // @Query("SELECT p FROM Proceso p WHERE p.persona.id = :id")
-        // List<Proceso> findProcesosWherePersonaIsOwner(@Param("id") Integer id);
         List<Proceso> findByRequirienteId(Integer id);
-
-        // @Query("SELECT new com.security.service.dto.MiProcesoDTO( " +
-        // "p.id, p.tipoProceso, p.fechaInicio, p.fechaFin, p.finalizado, " +
-        // "req.id, req.cedula, " +
-        // "paso.nombre, paso.estado.toString(), paso.descripcionEstado, " +
-        // "resp.id, resp.cedula) " +
-        // "FROM Proceso p " +
-        // "LEFT JOIN p.requiriente req " +
-        // "LEFT JOIN p.pasos paso ON paso.estado = 'EN_CURSO' " +
-        // "LEFT JOIN paso.responsable resp")
-        // List<MiProcesoDTO> findMisProcesos();
 
         @Query("SELECT new com.security.service.dto.MiProcesoDTO( " +
                         "p.id, p.tipoProceso, p.fechaInicio, p.fechaFin, p.finalizado, p.cancelado, " +
