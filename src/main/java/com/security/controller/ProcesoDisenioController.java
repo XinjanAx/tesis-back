@@ -2,6 +2,7 @@ package com.security.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.security.service.impl.GestorPersonaServiceImpl;
+import com.security.db.Persona;
 import com.security.db.ProcesoDisenio;
 import com.security.service.IGestorProcesoService;
+import com.security.service.IPersonaService;
 import com.security.service.IProcesoDisenioService;
 import com.security.service.dto.PersonaLigeroDTO;
 import com.security.service.dto.ProcesoCompletoDisenio;
@@ -34,7 +37,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequestMapping("/disenio")
 public class ProcesoDisenioController {
         
-
+@Autowired
+    private IPersonaService personaService;
 
     @Autowired
     private GestorPersonaServiceImpl gestorPersonaServiceImpl;
@@ -55,25 +59,48 @@ public class ProcesoDisenioController {
         return ResponseEntity.ok(this.gestorPersonaServiceImpl.getDatosPersonaByEmail(email));
     }
 
-    // inserta un proceso e inicializa todos los valores en las tablas
-    // asociadas
     @PostMapping("/inscripcion")
-    public ResponseEntity<String> inscribirProceso(@RequestBody ProcesoDisenioDTO procesoDisenioDTO) {
-        System.out.println("inscipcion.........+.. " + procesoDisenioDTO.getTipoProceso());
-         
+    public ResponseEntity<?> inscribirProceso(@RequestBody ProcesoDisenioDTO procesoDisenioDTO) {
         try {
-            // Reutiliza la lógica del servicio para insertar un proceso
-            ProcesoCompletoDisenio proceso = (ProcesoCompletoDisenio) this.gestorProcesoService
-                    .insert(procesoDisenioDTO);
 
-            System.out.println(".......................proceso al service:"+proceso);
-            this.procesoDisenioService.asignarResponsablesAlproceso(proceso);
+            List<Persona> personas = personaService.findAll();
+
+            boolean existeDirectorActivo = personas.stream()
+                    .anyMatch(p -> Boolean.TRUE.equals(p.getActivo()) &&
+                            p.getRoles().stream().anyMatch(r -> r.getNombre().equalsIgnoreCase("director")));
+                    
+            boolean existeSecretariaActivo = personas.stream()
+                    .anyMatch(p -> Boolean.TRUE.equals(p.getActivo()) &&
+                            p.getRoles().stream().anyMatch(r -> r.getNombre().equalsIgnoreCase("secretaria")));
+
+            if (!existeDirectorActivo) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body("No se puede crear el proceso: NO existe un DIRECTOR activo.");
+            }
+
+            if (!existeSecretariaActivo) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body("No se puede crear el proceso: NO existe una SECRETARIA activa.");
+            }
+
+            ProcesoCompletoDisenio proceso =
+                    (ProcesoCompletoDisenio) gestorProcesoService.insert(procesoDisenioDTO);
+
+
+            procesoDisenioService.asignarResponsablesAlproceso(proceso);
+
             return ResponseEntity.ok("Diseño de Maestría creado con éxito.");
+
         } catch (Exception e) {
+
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error al crear el proceso: " + e.getMessage());
         }
     }
+
+
 
     @GetMapping("/procesoID/{procesoId}")
     public ResponseEntity<ProcesoDisenio> obtenerDisenioPorProcesoId(@PathVariable Integer procesoId) {

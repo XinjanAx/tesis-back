@@ -135,8 +135,6 @@ public class ProcesoDisenioService implements IProcesoDisenioService{
                 throw e;
             }
         }
-
-        System.out.println("\n....................................................................................");
     }
 
     private Persona getPersonaActivaPorRol(String rolConstante, String etiquetaRol) {

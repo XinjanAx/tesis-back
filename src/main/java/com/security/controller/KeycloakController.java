@@ -15,7 +15,7 @@ import com.security.service.dto.UserDTO;
 
 @RestController
 @RequestMapping("/keycloak/user")
-@PreAuthorize("hasAnyRole('administrador', 'secretaria')") // quitar rol secretaria (4/11/20205)
+@PreAuthorize("hasAnyRole('administrador', 'secretaria')")
 public class KeycloakController {
 
     @Autowired

@@ -44,21 +44,107 @@ public class PersonaController {
     @Autowired
     private IGestorUsurio gestorUsurio;
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    // CONTROLAR ARREGLAR SOLO MINUSCULAS LAS LETRAS DEL CORREO PARA QUE SEA IGUAL
-    // EN
-    // KEYCLAOK (4//11/2025)
+   @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> insertar(@Valid @RequestBody PersonaDTO persona) {
-        return new ResponseEntity<>(this.gestorUsurio.createUser(persona), HttpStatus.OK);
+
+    persona.setActivo(true);
+
+    boolean existeEmailOCedula = personaService.findAll().stream()
+            .anyMatch(p ->
+                    Boolean.TRUE.equals(p.getActivo()) &&
+                    (
+                        p.getCorreo().equalsIgnoreCase(persona.getCorreo()) ||
+                        p.getCedula().equals(persona.getCedula())
+                    )
+            );
+    if (existeEmailOCedula) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("Ya existe un usuario con el mismo email o cédula");
     }
 
-    // Buscar necesita la cedula dentro del body
+    boolean esDirector = persona.getRoles().contains("director");
+    boolean esSecretaria = persona.getRoles().contains("secretaria");
+
+    if (esDirector) {
+        boolean yaExisteDirector = personaService.findAll().stream()
+                .anyMatch(p ->
+                        Boolean.TRUE.equals(p.getActivo()) &&
+                        p.getRoles().stream()
+                                .anyMatch(r -> r.getNombre().equalsIgnoreCase("director"))
+                );
+
+        if (yaExisteDirector) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Ya existe un usuario con rol DIRECTOR");
+        }
+    }
+
+    if (esSecretaria) {
+        boolean yaExisteSecretaria = personaService.findAll().stream()
+                .anyMatch(p ->
+                        Boolean.TRUE.equals(p.getActivo()) &&
+                        p.getRoles().stream()
+                                .anyMatch(r -> r.getNombre().equalsIgnoreCase("secretaria"))
+                );
+
+        if (yaExisteSecretaria) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Ya existe un usuario con rol SECRETARIA");
+        }
+    }
+
+    return new ResponseEntity<>(gestorUsurio.createUser(persona), HttpStatus.OK);
+}
+
+
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> actualizar(@PathVariable(name = "id") Integer id, @RequestBody PersonaDTO personaDTO) {
+    public ResponseEntity<?> actualizar(
+            @PathVariable(name = "id") Integer id, 
+            @Valid @RequestBody PersonaDTO personaDTO) {
+            
+            
         personaDTO.setId(id);
-        // personaDTO.setCedula(cedula);
+            
+    // Validar roles únicos SOLO si la persona está activa
+        if (Boolean.TRUE.equals(personaDTO.getActivo())) {
+            boolean esDirector = personaDTO.getRoles().contains("director");
+            boolean esSecretaria = personaDTO.getRoles().contains("secretaria");
+
+            // Validar director único (excluyendo a la persona actual)
+            if (esDirector) {
+                boolean yaExisteDirector = personaService.findAll().stream()
+                    .filter(p -> !p.getId().equals(id)) // Excluir la persona actual
+                    .anyMatch(p -> Boolean.TRUE.equals(p.getActivo()) && 
+                            p.getRoles().stream()
+                             .anyMatch(r -> r.getNombre().equalsIgnoreCase("director")));
+
+                if (yaExisteDirector) {
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                            .body("Ya existe un usuario con rol DIRECTOR activo");
+                }
+            }
+
+            // Validar secretaria única (excluyendo a la persona actual)
+            if (esSecretaria) {
+                boolean yaExisteSecretaria = personaService.findAll().stream()
+                    .filter(p -> !p.getId().equals(id)) // Excluir la persona actual
+                    .anyMatch(p -> Boolean.TRUE.equals(p.getActivo()) && 
+                            p.getRoles().stream()
+                             .anyMatch(r -> r.getNombre().equalsIgnoreCase("secretaria")));
+
+                if (yaExisteSecretaria) {
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                            .body("Ya existe un usuario con rol SECRETARIA activa");
+                }
+            }
+        }
+
         return new ResponseEntity<>(this.gestorUsurio.updateUser(personaDTO), HttpStatus.OK);
     }
+
 
     @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> buscarPorId(@PathVariable(name = "id") Integer id) {

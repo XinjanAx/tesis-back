@@ -96,7 +96,7 @@ public class GestorUsuarioImpl implements IGestorUsurio {
         try {
             PersonaDTO dto = this.convertidor.convertirAPersonaDTO(this.gestorPersonaService.actualizar(personaDTO));
 
-            System.out.println(dto);
+            System.out.println(dto.toString());
 
             return this.keycloakService.updateUser(
                     dto.getIdKeycloak(),
