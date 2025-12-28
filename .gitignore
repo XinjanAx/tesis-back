@@ -35,3 +35,7 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### env prod
+spring_test/src/main/resources/application-prod.properties
+
