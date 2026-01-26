@@ -2,6 +2,7 @@ package com.security.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.admin.client.resource.RealmResource;
+import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,34 +32,93 @@ public class KeycloakServiceImpl implements IKeycloakService {
     private String realmName;
 
     @Value("${keycloak.client.name}")
-    private String clientName;
+    private String clientName; // clientId (NO UUID)
 
     @Autowired
     private KeycloakProvider keycloakProvider;
 
+    // Cache del UUID interno del cliente
+    private String clientUuid;
+
+    /* =========================
+       KEYCLOAK BASE
+       ========================= */
+
     private RealmResource getKeycloak() {
-        return keycloakProvider.getKeycloak().realm(realmName);
+        log.info("Keycloak realm configurado: {}", realmName);
+        log.info("Keycloak clientId configurado: {}", clientName);
+    
+        RealmResource realm = keycloakProvider
+                .getKeycloak()
+                .realm(realmName);
+    
+        return realm;
     }
 
+    private String getClientUuid() {
+        if (clientUuid == null) {
+            ClientRepresentation client = getKeycloak()
+                    .clients()
+                    .findByClientId(clientName)
+                    .stream()
+                    .findFirst()
+                    .orElseThrow(() ->
+                            new RuntimeException("Cliente no encontrado en Keycloak: " + clientName)
+                    );
+
+            clientUuid = client.getId();
+            log.info("UUID interno del cliente [{}]: {}", clientName, clientUuid);
+        }
+        return clientUuid;
+    }
+
+    /* =========================
+       ROLES
+       ========================= */
+
     private List<RoleRepresentation> getClientRoles() {
-        return getKeycloak().clients().get(clientName).roles().list();
+        return getKeycloak()
+                .clients()
+                .get(getClientUuid())
+                .roles()
+                .list();
     }
 
     private List<RoleRepresentation> getUserClientRoles(String userId) {
-        return getKeycloak().users().get(userId).roles().clientLevel(clientName).listEffective();
+        return getKeycloak()
+                .users()
+                .get(userId)
+                .roles()
+                .clientLevel(getClientUuid())
+                .listEffective();
     }
 
     private void assignRolesToUser(String userId, List<RoleRepresentation> roles) {
-        getKeycloak().users().get(userId).roles().clientLevel(clientName).add(roles);
+        getKeycloak()
+                .users()
+                .get(userId)
+                .roles()
+                .clientLevel(getClientUuid())
+                .add(roles);
     }
 
     private void removeRolesFromUser(String userId, List<RoleRepresentation> roles) {
-        getKeycloak().users().get(userId).roles().clientLevel(clientName).remove(roles);
+        getKeycloak()
+                .users()
+                .get(userId)
+                .roles()
+                .clientLevel(getClientUuid())
+                .remove(roles);
     }
+
+    /* =========================
+       CREATE USER
+       ========================= */
 
     @Override
     public String createUser(String username, String email, String nombre, String apellido, List<String> rolesToAssign) {
-        System.out.println("Roles recibidos desde el frontend: ..................\n" + rolesToAssign);
+
+        log.info("Roles recibidos desde el frontend: {}", rolesToAssign);
 
         Set<String> keycloakRolesToAssign = mapRolesToKeycloakRoles(rolesToAssign);
 
@@ -69,7 +129,6 @@ public class KeycloakServiceImpl implements IKeycloakService {
         user.setLastName(apellido);
         user.setEnabled(true);
         user.setEmailVerified(true);
-
 
         Response response = null;
         String userId = null;
@@ -84,27 +143,28 @@ public class KeycloakServiceImpl implements IKeycloakService {
 
             URI location = response.getLocation();
             if (location == null) {
-                throw new RuntimeException("La creación del usuario no devolvió una ubicación (Location header es null)");
+                throw new RuntimeException("Location header es null al crear usuario");
             }
 
             userId = location.getPath().substring(location.getPath().lastIndexOf("/") + 1);
+            log.info("Usuario creado con ID: {}", userId);
 
             List<RoleRepresentation> roles = getClientRoles().stream()
                     .filter(role -> keycloakRolesToAssign.contains(role.getName()))
                     .collect(Collectors.toList());
 
-            System.out.println("Roles que se asignarán realmente: ................\n" + roles.stream().map(RoleRepresentation::getName).toList());
+            log.info("Roles a asignar: {}", roles.stream().map(RoleRepresentation::getName).toList());
 
             assignRolesToUser(userId, roles);
-            System.out.println("Roles asignados a usuario con ID \n" + userId);
+            log.info("Roles asignados correctamente al usuario {}", userId);
 
             return userId;
 
         } catch (Exception e) {
             if (userId != null) {
-                this.deleteUser(userId);
+                deleteUser(userId);
             }
-            throw new RuntimeException("Error al crear el usuario en Keycloak en createUser de KeycloakService", e);
+            throw new RuntimeException("Error al crear el usuario en Keycloak en createUser", e);
         } finally {
             if (response != null) {
                 response.close();
@@ -112,10 +172,13 @@ public class KeycloakServiceImpl implements IKeycloakService {
         }
     }
 
+    /* =========================
+       USERS
+       ========================= */
+
     @Override
     public List<UserDTO> getUsers() {
-        List<UserRepresentation> users = getKeycloak().users().list();
-        return users.stream().map(user -> {
+        return getKeycloak().users().list().stream().map(user -> {
             List<String> roleNames = getUserClientRoles(user.getId()).stream()
                     .map(RoleRepresentation::getName)
                     .collect(Collectors.toList());
@@ -133,20 +196,25 @@ public class KeycloakServiceImpl implements IKeycloakService {
         List<UserRepresentation> users = getKeycloak().users().search(username, true);
 
         if (users.isEmpty()) {
-            throw new RuntimeException("Usuario no encontrado con username: " + username);
+            throw new RuntimeException("Usuario no encontrado: " + username);
         }
 
         UserRepresentation user = users.get(0);
-        List<String> roleNames = getUserClientRoles(user.getId()).stream()
+
+        List<String> roles = getUserClientRoles(user.getId()).stream()
                 .map(RoleRepresentation::getName)
                 .collect(Collectors.toList());
 
         return UserDTO.builder()
                 .username(user.getUsername())
                 .email(user.getEmail())
-                .roles(roleNames)
+                .roles(roles)
                 .build();
     }
+
+    /* =========================
+       UPDATE / DELETE
+       ========================= */
 
     @Override
     public Boolean deleteUser(String userId) {
@@ -156,23 +224,19 @@ public class KeycloakServiceImpl implements IKeycloakService {
         } catch (NotFoundException e) {
             return false;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error al eliminar usuario", e);
             return false;
         }
     }
 
+    @Override
     public Boolean updateUser(String userId, String username, String email, List<String> rolesToAssign) {
-        System.out.println(userId + " " + email + " " + rolesToAssign.toString());
         try {
-            String updateDetailsMessage = updateUserDetails(userId, username, email);
-            System.out.println(updateDetailsMessage);
-
-            String updateRolesMessage = updateUserRoles(userId, rolesToAssign);
-            System.out.println(updateRolesMessage);
-
+            updateUserDetails(userId, username, email);
+            updateUserRoles(userId, rolesToAssign);
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error al actualizar usuario", e);
             return false;
         }
     }
@@ -182,17 +246,15 @@ public class KeycloakServiceImpl implements IKeycloakService {
         UserRepresentation user = getKeycloak().users().get(userId).toRepresentation();
         user.setUsername(newUsername);
         user.setEmail(newEmail);
-
         getKeycloak().users().get(userId).update(user);
-        return "Detalles del usuario actualizados con éxito";
+        return "Detalles del usuario actualizados";
     }
 
     @Override
     public String updateUserRoles(String userId, List<String> newRoles) {
         Set<String> keycloakRolesToAssign = mapRolesToKeycloakRoles(newRoles);
 
-        List<RoleRepresentation> availableRoles = getClientRoles();
-        List<RoleRepresentation> rolesToAssign = availableRoles.stream()
+        List<RoleRepresentation> rolesToAssign = getClientRoles().stream()
                 .filter(role -> keycloakRolesToAssign.contains(role.getName()))
                 .collect(Collectors.toList());
 
@@ -200,8 +262,12 @@ public class KeycloakServiceImpl implements IKeycloakService {
         removeRolesFromUser(userId, currentRoles);
         assignRolesToUser(userId, rolesToAssign);
 
-        return "Roles del usuario actualizados con éxito";
+        return "Roles del usuario actualizados";
     }
+
+    /* =========================
+       UTIL
+       ========================= */
 
     private Set<String> mapRolesToKeycloakRoles(List<String> roles) {
         return new HashSet<>(roles);

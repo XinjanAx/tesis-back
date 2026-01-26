@@ -25,9 +25,16 @@ public class KeycloakProvider {
                 .username(userConsole)
                 .password(passwordConsole)
                 .build();
+               
+        try {
+             System.out.println("-..........." + keycloak);
+        } catch (Exception e) {
+           System.out.println("ERRRRRROOOOOOR"+e);
+        }
     }
 
     public Keycloak getKeycloak() {
+        
         return keycloak;
     }
 }
