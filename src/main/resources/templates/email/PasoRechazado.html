@@ -13,7 +13,7 @@
     <p><strong>OBSERVACIONES</strong></p>
     <div th:if="${observaciones != null and not #lists.isEmpty(observaciones)}">
         <ul>
-            <li th:each="item : ${observaciones}" th:text="${item}"></li>
+            <li th:each="item : ${observaciones}"  style="white-space: pre-line;" th:text="${item}"></li>
         </ul>
         <p>Debe corregir las observaciones y volver a subir la documentación correcta, para poder continuar
             al siguiente paso.</p>

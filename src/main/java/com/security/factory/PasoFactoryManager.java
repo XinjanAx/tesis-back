@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.security.db.enums.TipoProceso;
@@ -17,7 +17,7 @@ public class PasoFactoryManager {
 
     private final Map<String, IPasoFactory> factoryMap = new HashMap<>();
 
-    @Autowired
+    //@Autowired
     public PasoFactoryManager(IPasoFactory procesoEspecifico) {
         factoryMap.put(TipoProceso.DISENIO_MAESTRIA.toString(), new DisenioPasoFactory());
     }
