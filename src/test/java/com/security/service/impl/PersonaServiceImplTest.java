@@ -3,6 +3,7 @@ package com.security.service.impl;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.security.db.Persona;
@@ -78,6 +79,48 @@ class PersonaServiceImplTest {
     void tieneErrores_debeRetornarTrue_siFaltanCampos() {
         PersonaDTO dto = new PersonaDTO();
         dto.setNombre(null);
+
+        Boolean result = personaService.tieneErrores(dto);
+
+        assertTrue(result);
+    }
+
+    @Test
+    void tieneErrores_debeRetornarFalse_siTodosLosCamposRequeridosEstanCompletos() {
+        PersonaDTO dto = new PersonaDTO();
+        dto.setNombre("Nombre");
+        dto.setApellido("Apellido");
+        dto.setCedula("1234567890");
+        dto.setCorreo("correo@ejemplo.com");
+        dto.setRoles(List.of("proponente"));
+
+        Boolean result = personaService.tieneErrores(dto);
+
+        assertFalse(result);
+    }
+
+    @Test
+    void tieneErrores_debeRetornarTrue_siLaListaDeRolesEstaVacia() {
+        PersonaDTO dto = new PersonaDTO();
+        dto.setNombre("Nombre");
+        dto.setApellido("Apellido");
+        dto.setCedula("1234567890");
+        dto.setCorreo("correo@ejemplo.com");
+        dto.setRoles(List.of());
+
+        Boolean result = personaService.tieneErrores(dto);
+
+        assertTrue(result);
+    }
+
+    @Test
+    void tieneErrores_debeRetornarTrue_siFaltaLaCedula() {
+        PersonaDTO dto = new PersonaDTO();
+        dto.setNombre("Nombre");
+        dto.setApellido("Apellido");
+        dto.setCedula(null);
+        dto.setCorreo("correo@ejemplo.com");
+        dto.setRoles(List.of("proponente"));
 
         Boolean result = personaService.tieneErrores(dto);
 

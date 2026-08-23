@@ -21,7 +21,7 @@ import lombok.Data;
 public class ProcesoDTO {
     private Integer id;
     @NotEmpty // para strings
-    @Pattern(regexp = "PAGO_DOCENTE|TITULACION|DISENIO_MAESTRIA", message = "El tipo de proceso no es válido. Debe ser uno de: PAGO_DOCENTE, TITULACION, DISENIO_MAESTRIA")
+    @Pattern(regexp = "DISENIO_MAESTRIA", message = "El tipo de proceso no es válido. Debe ser: DISENIO_MAESTRIA")
     private String tipoProceso;
     @NotNull
     @Min(value = 1)

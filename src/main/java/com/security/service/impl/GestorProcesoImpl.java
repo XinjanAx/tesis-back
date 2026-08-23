@@ -134,15 +134,7 @@ public class GestorProcesoImpl implements IGestorProcesoService {
                 }).collect(Collectors.toList());
 
         pasos.get(0).setResponsable(requiriente);
-        if (procesoDTO.getTipoProceso().equals(TipoProceso.PAGO_DOCENTE.toString())) {
-            pasos.stream().filter(
-                    paso -> paso.getNombre() == "documentacion_docente" || paso.getNombre() == "factura_docente")
-                    .forEach((paso -> paso.setResponsable(requiriente)));
-        } else if (procesoDTO.getTipoProceso().equals(TipoProceso.TITULACION.toString())) {
-            pasos.stream().filter(paso -> paso.getNombre() == "registro_propuesta")
-                    .forEach((paso -> paso.setResponsable(requiriente)));
-
-        } else if (procesoDTO.getTipoProceso().equals(TipoProceso.DISENIO_MAESTRIA.toString())) {
+        if (procesoDTO.getTipoProceso().equals(TipoProceso.DISENIO_MAESTRIA.toString())) {
             System.out.println("\ncreando proceso disenio.....................");
             pasos.stream().filter(paso -> paso.getNombre() == "generacion_documentacion")
                     .forEach((paso -> paso.setResponsable(requiriente)));
