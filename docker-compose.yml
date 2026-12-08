@@ -45,6 +45,7 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: admin
     volumes:
       - ./realm-export.json:/opt/keycloak/data/import/realm-export.json
+      - ./themes/keycloak-custom:/opt/keycloak/themes/keycloak-custom
     command: ["start-dev", "--import-realm"]
     depends_on:
       - postgres

@@ -49,18 +49,21 @@ public class PersonaController {
 
     persona.setActivo(true);
 
-    boolean existeEmailOCedula = personaService.findAll().stream()
+    // La cedula/pasaporte es unica en la BD sin importar si el registro esta activo o no,
+    // por lo que debe compararse contra todos los registros y no solo los activos.
+    boolean existeCedula = personaService.findAll().stream()
+            .anyMatch(p -> p.getCedula().equals(persona.getCedula()));
+
+    boolean existeEmailActivo = personaService.findAll().stream()
             .anyMatch(p ->
                     Boolean.TRUE.equals(p.getActivo()) &&
-                    (
-                        p.getCorreo().equalsIgnoreCase(persona.getCorreo()) ||
-                        p.getCedula().equals(persona.getCedula())
-                    )
+                    p.getCorreo().equalsIgnoreCase(persona.getCorreo())
             );
-    if (existeEmailOCedula) {
+
+    if (existeCedula || existeEmailActivo) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body("Ya existe un usuario con el mismo email o cédula");
+                .body("Ya existe un usuario con el mismo email o cédula/pasaporte");
     }
 
     boolean esDirector = persona.getRoles().contains("director");

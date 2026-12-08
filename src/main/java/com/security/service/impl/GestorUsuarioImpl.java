@@ -7,8 +7,10 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.security.exception.CustomException;
 import com.security.service.IGestorPersonaService;
 import com.security.service.IGestorUsurio;
 import com.security.service.IKeycloakService;
@@ -70,6 +72,9 @@ public class GestorUsuarioImpl implements IGestorUsurio {
             } catch (Exception rollbackError) {
                 throw new RuntimeException(
                         "Error al insertar en la base de datos. Además, falló el rollback en Keycloak.", rollbackError);
+            }
+            if (e instanceof DataIntegrityViolationException) {
+                throw new CustomException("Ya existe un usuario con el mismo email o cédula/pasaporte", HttpStatus.BAD_REQUEST);
             }
             throw new RuntimeException(
                     "Error al insertar en la base de datos. Se ha revertido la creación en Keycloak.", e);
