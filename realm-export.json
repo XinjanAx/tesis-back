@@ -1703,11 +1703,11 @@
     "port": "465",
     "host": "smtp.gmail.com",
     "replyTo": "",
-    "from": "chiguanokp@gmail.com",
+    "from": "fing.direccion.posgrado@gmail.com",
     "fromDisplayName": "",
     "envelopeFrom": "",
     "ssl": "true",
-    "user": "chiguanokp@gmail.com"
+    "user": "fing.direccion.posgrado@gmail.com"
   },
   "eventsEnabled": false,
   "eventsListeners": [
