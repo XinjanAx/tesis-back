@@ -333,48 +333,6 @@
       "security-admin-console": [],
       "spring-boot-app": [
         {
-          "id": "3b75a54a-fea2-4a76-9542-14ce0e13f434",
-          "name": "coordinador",
-          "description": "Coordinador Realm Role",
-          "composite": true,
-          "composites": {
-            "realm": [
-              "user_realm_role"
-            ]
-          },
-          "clientRole": true,
-          "containerId": "2916a8a6-f355-412a-9d4b-84cce416fe43",
-          "attributes": {}
-        },
-        {
-          "id": "355ff8c4-2d63-461e-80c1-7d90333b078a",
-          "name": "docente",
-          "description": "Docente Client Role",
-          "composite": true,
-          "composites": {
-            "realm": [
-              "user_realm_role"
-            ]
-          },
-          "clientRole": true,
-          "containerId": "2916a8a6-f355-412a-9d4b-84cce416fe43",
-          "attributes": {}
-        },
-        {
-          "id": "b2f362ff-4b93-4a5f-b413-9f8d2ef23ff3",
-          "name": "estudiante",
-          "description": "Estudiante Client Role",
-          "composite": true,
-          "composites": {
-            "realm": [
-              "user_realm_role"
-            ]
-          },
-          "clientRole": true,
-          "containerId": "2916a8a6-f355-412a-9d4b-84cce416fe43",
-          "attributes": {}
-        },
-        {
           "id": "577df1b4-1701-4e46-89ac-ca67c0fa90df",
           "name": "secretaria",
           "description": "Secretaria Client Role",
@@ -398,6 +356,24 @@
               "admin_realm_role"
             ]
           },
+          "clientRole": true,
+          "containerId": "2916a8a6-f355-412a-9d4b-84cce416fe43",
+          "attributes": {}
+        },
+        {
+          "id": "83f031c9-89ae-4e42-8834-86a0a3325dff",
+          "name": "director",
+          "description": "Director Client Role",
+          "composite": false,
+          "clientRole": true,
+          "containerId": "2916a8a6-f355-412a-9d4b-84cce416fe43",
+          "attributes": {}
+        },
+        {
+          "id": "373786ec-4af3-497a-bce3-21b2ffadbd48",
+          "name": "proponente",
+          "description": "Proponente Client Role",
+          "composite": false,
           "clientRole": true,
           "containerId": "2916a8a6-f355-412a-9d4b-84cce416fe43",
           "attributes": {}
